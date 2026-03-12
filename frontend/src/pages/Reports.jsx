@@ -1,10 +1,12 @@
 import { useState, useEffect, useRef, useContext, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import { SocketContext } from '../context/SocketContext';
 import { Download, FileDown, FileText } from 'lucide-react';
 import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
 
 export default function Reports() {
+  const { t } = useTranslation();
   const [reports, setReports] = useState([]);
   const [loading, setLoading] = useState(true);
   const reportRef = useRef();
@@ -19,7 +21,7 @@ export default function Reports() {
     } catch (err) {
       console.error(err);
     } finally {
-      if(loading) setLoading(false);
+      if (loading) setLoading(false);
     }
   }, [loading]);
 
@@ -43,7 +45,7 @@ export default function Reports() {
     const pdf = new jsPDF('p', 'mm', 'a4');
     const pdfWidth = pdf.internal.pageSize.getWidth();
     const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
-    
+
     pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
     pdf.save('Monthly_Finance_Report.pdf');
   };
@@ -52,7 +54,7 @@ export default function Reports() {
     const headers = ['Month', 'Total Spent', 'Top Category', 'Top Category Amount'];
     const csvContent = [
       headers.join(','),
-      ...reports.map(r => `${r.month},${r.totalSpent},${r.topCategory},${r.topCategoryAmount}`)
+      ...reports.map(r => `${r.month},${r.totalSpent},${t(`categories.${r.topCategory}`, r.topCategory)},${r.topCategoryAmount}`)
     ].join('\n');
 
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
@@ -71,15 +73,15 @@ export default function Reports() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight mb-1">Monthly Reports</h1>
-          <p className="text-sm text-zinc-500 dark:text-zinc-400">Generate and export spending summaries.</p>
+          <h1 className="text-2xl font-bold tracking-tight mb-1">{t('monthlyReports')}</h1>
+          <p className="text-sm text-zinc-500 dark:text-zinc-400">{t('reportsDesc')}</p>
         </div>
         <div className="flex gap-3">
           <button onClick={downloadCSV} className="flex items-center gap-2 bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 px-4 py-2 rounded-xl text-sm font-medium hover:bg-zinc-200 dark:hover:bg-zinc-700 transition">
             <FileDown size={18} /> CSV
           </button>
           <button onClick={downloadPDF} className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl text-sm font-medium shadow-md shadow-blue-500/20 transition">
-            <Download size={18} /> Export PDF
+            <Download size={18} /> {t('exportPdf')}
           </button>
         </div>
       </div>
@@ -91,12 +93,12 @@ export default function Reports() {
               <FileText size={24} />
             </div>
             <div>
-              <h2 className="text-xl font-black tracking-tight text-zinc-900 dark:text-white uppercase">Finance Report</h2>
-              <p className="text-sm text-zinc-500">Auto-generated summary</p>
+              <h2 className="text-xl font-black tracking-tight text-zinc-900 dark:text-white uppercase">{t('financeReport')}</h2>
+              <p className="text-sm text-zinc-500">{t('autoSummary')}</p>
             </div>
           </div>
           <div className="text-right text-sm text-zinc-500">
-            <p>Generated: {new Date().toLocaleDateString()}</p>
+            <p>{t('generated')}: {new Date().toLocaleDateString()}</p>
           </div>
         </div>
 
@@ -104,9 +106,9 @@ export default function Reports() {
           <table className="w-full text-sm text-left">
             <thead className="text-xs text-zinc-500 uppercase bg-zinc-50 dark:bg-zinc-950 dark:text-zinc-400 border-b border-zinc-200 dark:border-zinc-800">
               <tr>
-                <th className="px-6 py-4 font-bold tracking-wider">Month</th>
-                <th className="px-6 py-4 font-bold tracking-wider">Total Output</th>
-                <th className="px-6 py-4 font-bold tracking-wider">Primary Category ($)</th>
+                <th className="px-6 py-4 font-bold tracking-wider">{t('month')}</th>
+                <th className="px-6 py-4 font-bold tracking-wider">{t('totalOutput')}</th>
+                <th className="px-6 py-4 font-bold tracking-wider">{t('primaryCategory')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">
@@ -118,14 +120,14 @@ export default function Reports() {
                   <td className="px-6 py-4 font-bold text-blue-600 dark:text-blue-400">
                     ${report.totalSpent.toFixed(2)}
                   </td>
-                  <td className="px-6 py-4">
-                    <span className="font-medium">{report.topCategory}</span>
+                  <td className="px-6 py-4 text-zinc-900 dark:text-zinc-100">
+                    <span className="font-medium">{report.topCategory ? t(`categories.${report.topCategory}`, report.topCategory) : t('na')}</span>
                     <span className="text-zinc-500 ml-2">(${report.topCategoryAmount.toFixed(2)})</span>
                   </td>
                 </tr>
               ))}
               {reports.length === 0 && (
-                <tr><td colSpan="3" className="px-6 py-8 text-center text-zinc-500">No data available for reports.</td></tr>
+                <tr><td colSpan="3" className="px-6 py-8 text-center text-zinc-500">{t('noReports')}</td></tr>
               )}
             </tbody>
           </table>

@@ -1,14 +1,18 @@
 import { useState, useEffect, useContext, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import { SocketContext } from '../context/SocketContext';
+import { CurrencyContext } from '../context/CurrencyContext';
 import { Target, Save } from 'lucide-react';
 
 export default function BudgetSettings() {
+  const { t } = useTranslation();
   const [mounts, setMonths] = useState([]);
   const [selectedMonth, setSelectedMonth] = useState('');
   const [amount, setAmount] = useState('');
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState('');
   const socket = useContext(SocketContext);
+  const { currency, formatAmount } = useContext(CurrencyContext);
 
   useEffect(() => {
     // Generate next 6 months for dropdown
@@ -81,8 +85,8 @@ export default function BudgetSettings() {
   return (
     <div className="max-w-2xl mx-auto space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight mb-1">Budget Settings</h1>
-        <p className="text-sm text-zinc-500 dark:text-zinc-400">Set monthly spending limits to stay on track.</p>
+        <h1 className="text-2xl font-bold tracking-tight mb-1">{t('budgetSettingsDesc', 'Budget Settings')}</h1>
+        <p className="text-sm text-zinc-500 dark:text-zinc-400">{t('budgetSettingsDesc')}</p>
       </div>
 
       <div className="bg-white dark:bg-zinc-900 rounded-2xl shadow-sm border border-zinc-200 dark:border-zinc-800 p-6 md:p-8">
@@ -91,8 +95,8 @@ export default function BudgetSettings() {
             <Target size={24} />
           </div>
           <div>
-            <h2 className="text-lg font-bold">Monthly Target</h2>
-            <p className="text-sm text-zinc-500 dark:text-zinc-400">Configure your target limit for specific months.</p>
+            <h2 className="text-lg font-bold">{t('monthlyTarget')}</h2>
+            <p className="text-sm text-zinc-500 dark:text-zinc-400">{t('targetDesc')}</p>
           </div>
         </div>
 
@@ -104,7 +108,7 @@ export default function BudgetSettings() {
 
         <form onSubmit={handleSave} className="space-y-6">
           <div>
-            <label className="block text-sm font-medium mb-2">Select Month</label>
+            <label className="block text-sm font-medium mb-2">{t('selectMonth')}</label>
             <select
               value={selectedMonth}
               onChange={(e) => setSelectedMonth(e.target.value)}
@@ -117,9 +121,9 @@ export default function BudgetSettings() {
           </div>
 
           <div>
-            <label className="block text-sm font-medium mb-2">Budget Limit ($)</label>
+            <label className="block text-sm font-medium mb-2">{t('budgetLimit')} ({t(`currencies.${currency}`, currency)})</label>
             <div className="relative max-w-xs">
-              <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 dark:text-zinc-400 font-medium">$</span>
+              <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 dark:text-zinc-400 font-medium"></span>
               <input
                 type="number"
                 step="0.01"
@@ -139,7 +143,7 @@ export default function BudgetSettings() {
               className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-xl text-sm font-medium transition-all active:scale-95 disabled:opacity-70"
             >
               <Save size={18} />
-              {loading ? 'Saving...' : 'Save Target Limit'}
+              {loading ? t('saving') : t('saveTargetLimit')}
             </button>
           </div>
         </form>

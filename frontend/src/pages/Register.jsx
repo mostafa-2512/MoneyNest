@@ -1,9 +1,11 @@
 import { useState, useContext } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useNavigate, Link } from 'react-router-dom';
 import { AuthContext } from '../context/AuthContext';
 import { Activity } from 'lucide-react';
 
 export default function Register() {
+  const { t } = useTranslation();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -25,7 +27,7 @@ export default function Register() {
       });
 
       const data = await res.json();
-      
+
       if (!res.ok) throw new Error(data.error || 'Registration failed');
 
       login(data.user, data.token);
@@ -44,8 +46,8 @@ export default function Register() {
           <div className="w-12 h-12 bg-blue-600 rounded-xl flex items-center justify-center mb-4 text-white shadow-lg shadow-blue-500/30">
             <Activity size={24} />
           </div>
-          <h2 className="text-2xl font-bold text-zinc-900 dark:text-zinc-50">Create an account</h2>
-          <p className="text-zinc-500 dark:text-zinc-400 mt-2 text-sm">Start managing your personal finances</p>
+          <h2 className="text-2xl font-bold text-zinc-900 dark:text-zinc-50">{t('createAccount')}</h2>
+          <p className="text-zinc-500 dark:text-zinc-400 mt-2 text-sm">{t('startManaging')}</p>
         </div>
 
         {error && (
@@ -56,7 +58,7 @@ export default function Register() {
 
         <form onSubmit={handleRegister} className="space-y-5">
           <div>
-            <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-2">Full Name</label>
+            <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-2">{t('fullName')}</label>
             <input
               type="text"
               required
@@ -68,7 +70,7 @@ export default function Register() {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-2">Email address</label>
+            <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-2">{t('emailAddress')}</label>
             <input
               type="email"
               required
@@ -80,7 +82,7 @@ export default function Register() {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-2">Password</label>
+            <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-2">{t('passwordFields')}</label>
             <input
               type="password"
               required
@@ -96,14 +98,14 @@ export default function Register() {
             disabled={loading}
             className="w-full py-3 px-4 flex items-center justify-center bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white font-medium rounded-xl shadow-lg shadow-blue-500/30 transition-all disabled:opacity-70"
           >
-            {loading ? 'Creating account...' : 'Create account'}
+            {loading ? t('creatingAccount') : t('createAccount')}
           </button>
         </form>
 
         <p className="mt-8 text-center text-sm text-zinc-500 dark:text-zinc-400">
-          Already have an account?{' '}
+          {t('alreadyHaveAccount')}{' '}
           <Link to="/login" className="font-semibold text-blue-600 dark:text-blue-500 hover:underline">
-            Sign in
+            {t('signIn')}
           </Link>
         </p>
       </div>

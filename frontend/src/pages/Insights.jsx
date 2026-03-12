@@ -1,11 +1,15 @@
 import { useState, useEffect, useContext, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import { SocketContext } from '../context/SocketContext';
+import { CurrencyContext } from '../context/CurrencyContext';
 import { DollarSign, TrendingUp, TrendingDown, Target, BrainCircuit } from 'lucide-react';
 
 export default function Insights() {
+  const { t } = useTranslation();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const socket = useContext(SocketContext);
+  const { currency, formatAmount } = useContext(CurrencyContext);
 
   const fetchInsights = useCallback(async () => {
     try {
@@ -17,7 +21,7 @@ export default function Insights() {
     } catch (err) {
       console.error(err);
     } finally {
-      if(loading) setLoading(false);
+      if (loading) setLoading(false);
     }
   }, [loading]);
 
@@ -38,8 +42,8 @@ export default function Insights() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight mb-1">Smart Insights</h1>
-        <p className="text-sm text-zinc-500 dark:text-zinc-400">AI-driven analysis of your spending habits.</p>
+        <h1 className="text-2xl font-bold tracking-tight mb-1">{t('smartInsights')}</h1>
+        <p className="text-sm text-zinc-500 dark:text-zinc-400">{t('insightsDesc')}</p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -57,13 +61,13 @@ export default function Insights() {
               </span>
             </div>
           </div>
-          <p className="text-sm font-medium text-zinc-500 dark:text-zinc-400">Month vs Last Month</p>
+          <p className="text-sm font-medium text-zinc-500 dark:text-zinc-400">{t('monthVsLast')}</p>
           <h3 className="text-2xl font-bold mt-1 text-zinc-900 dark:text-white">
-            ${data.currentMonthSpent.toFixed(2)}
+            {formatAmount(data.currentMonthSpent)} {currency}
           </h3>
           <p className="text-xs text-zinc-500 mt-2 border-t border-zinc-100 dark:border-zinc-800 pt-3">
-            Last month you spent ${data.prevMonthSpent.toFixed(2)}. 
-            {data.percentChange > 0 ? " Try to cut back!" : " Great job saving!"}
+            {t('lastMonthSpent')} {formatAmount(data.prevMonthSpent)} {currency}.
+            {data.percentChange > 0 ? ` ${t('cutBack')}` : ` ${t('greatJob')}`}
           </p>
         </div>
 
@@ -71,12 +75,12 @@ export default function Insights() {
           <div className="w-12 h-12 bg-amber-50 dark:bg-amber-500/10 rounded-xl flex items-center justify-center text-amber-600 dark:text-amber-500 mb-4">
             <Target size={24} />
           </div>
-          <p className="text-sm font-medium text-zinc-500 dark:text-zinc-400">Average Daily Burn Rate</p>
+          <p className="text-sm font-medium text-zinc-500 dark:text-zinc-400">{t('avgDailyBurn')}</p>
           <h3 className="text-2xl font-bold mt-1 text-zinc-900 dark:text-white">
-            ${data.averageDaily.toFixed(2)} <span className="text-sm font-normal text-zinc-400">/day</span>
+            {formatAmount(data.averageDaily)} {currency} <span className="text-sm font-normal text-zinc-400">{t('perDay')}</span>
           </h3>
           <p className="text-xs text-zinc-500 mt-2 border-t border-zinc-100 dark:border-zinc-800 pt-3">
-            Based on your entire history.
+            {t('historyBased')}
           </p>
         </div>
 
@@ -84,12 +88,12 @@ export default function Insights() {
           <div className="w-12 h-12 bg-indigo-50 dark:bg-indigo-500/20 rounded-xl flex items-center justify-center text-indigo-600 dark:text-indigo-400 mb-4 animate-pulse">
             <BrainCircuit size={24} />
           </div>
-          <p className="text-sm font-medium text-indigo-900 dark:text-indigo-200">Predicted Next Month</p>
+          <p className="text-sm font-medium text-indigo-900 dark:text-indigo-200">{t('predictedNextMonthTitle')}</p>
           <h3 className="text-2xl font-bold mt-1 text-indigo-700 dark:text-indigo-400">
-            ${data.predictedNextMonth.toFixed(2)}
+            {formatAmount(data.predictedNextMonth)} {currency}
           </h3>
           <p className="text-xs text-zinc-500 mt-2 border-t border-indigo-100 dark:border-indigo-900/50 pt-3">
-            Calculated based on average monthly spending trends.
+            {t('calcBased')}
           </p>
         </div>
       </div>

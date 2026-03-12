@@ -3,8 +3,8 @@ const prisma = new PrismaClient();
 
 async function main() {
   const categories = [
-    'Food', 'Clothes', 'Entertainment', 'Savings', 
-    'Donations', 'Gas', 'Water', 'Electricity', 'Other'
+    'food', 'clothes', 'entertainment', 'savings',
+    'donations', 'gas', 'water', 'electricity', 'other'
   ];
 
   console.log('Starting seed...');
